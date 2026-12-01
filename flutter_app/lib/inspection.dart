@@ -14,8 +14,13 @@ class Inspection {
   final String? note;
 
   factory Inspection.fromJson(Map<String, dynamic> json) {
-    // TODO(A): Petakan atribut JSON sesuai kontrak API.
-    throw UnimplementedError('Lengkapi Inspection.fromJson');
+    return Inspection(
+      id: json['id'] as int,
+      station: json['station'] as String,
+      condition: json['condition'] as String,
+      bottleCount: json['bottle_count'] as int,
+      note: json['note'] as String?,
+    );
   }
 
   String get conditionLabel => switch (condition) {

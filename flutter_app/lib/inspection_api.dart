@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
@@ -14,14 +15,24 @@ class InspectionApi {
   );
   static const timeout = Duration(seconds: 8);
 
+  Uri _url([int? id]) {
+    final path = id == null ? '/api/inspections/' : '/api/inspections/$id/';
+    return Uri.parse('$baseUrl$path');
+  }
+
   Future<List<Inspection>> fetchList() async {
-    // TODO(A): GET koleksi, cek status, lalu petakan array JSON.
-    throw UnimplementedError('Lengkapi fetchList');
+    final response = await client.get(_url()).timeout(timeout);
+    _requireStatus(response, 200);
+    final rows = _decode(response) as List<dynamic>;
+    return rows
+        .map((row) => Inspection.fromJson(row as Map<String, dynamic>))
+        .toList();
   }
 
   Future<Inspection> fetchDetail(int id) async {
-    // TODO(D): GET detail dengan ID dan petakan objek JSON.
-    throw UnimplementedError('Lengkapi fetchDetail');
+    final response = await client.get(_url(id)).timeout(timeout);
+    _requireStatus(response, 200);
+    return Inspection.fromJson(_decode(response) as Map<String, dynamic>);
   }
 
   Future<void> create({
@@ -30,8 +41,32 @@ class InspectionApi {
     required int bottleCount,
     required String note,
   }) async {
-    // TODO(C): POST JSON dan anggap berhasil hanya setelah menerima 201.
-    throw UnimplementedError('Lengkapi create');
+    final response = await client
+        .post(
+          _url(),
+          headers: {'Content-Type': 'application/json; charset=utf-8'},
+          body: jsonEncode({
+            'station': station,
+            'condition': condition,
+            'bottle_count': bottleCount,
+            'note': note,
+          }),
+        )
+        .timeout(timeout);
+    _requireStatus(response, 201);
+  }
+
+  Object? _decode(http.Response response) =>
+      jsonDecode(utf8.decode(response.bodyBytes));
+
+  void _requireStatus(http.Response response, int expected) {
+    if (response.statusCode == expected) return;
+    final message = switch (response.statusCode) {
+      400 => 'Server menolak data (HTTP 400). Cek kembali isian.',
+      404 => 'Data atau alamat API tidak ditemukan (HTTP 404).',
+      _ => 'API mengembalikan HTTP ${response.statusCode}.',
+    };
+    throw ApiFailure(message);
   }
 }
 

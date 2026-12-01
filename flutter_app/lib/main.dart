@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import 'detail_page.dart';
 import 'form_page.dart';
 import 'inspection_api.dart';
 import 'list_page.dart';
@@ -27,7 +28,22 @@ class RefillApp extends StatelessWidget {
         '/': (_) => ListPage(api: api),
         '/new': (_) => FormPage(api: api),
       },
-      // TODO(D): Daftarkan rute detail dan baca argumen ID.
+      onGenerateRoute: (settings) {
+        final id = settings.arguments;
+        if (settings.name == '/inspection' && id is int) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => DetailPage(api: api, id: id),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => Scaffold(
+            appBar: AppBar(title: const Text('Halaman tidak ditemukan')),
+            body: const Center(child: Text('Buka kembali daftar inspeksi.')),
+          ),
+        );
+      },
     );
   }
 }
