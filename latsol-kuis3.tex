@@ -1,0 +1,117 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,xcolor,booktabs,tabularx,array,enumitem,fancyhdr,titlesec}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{1F3D6B}
+\definecolor{secblue}{HTML}{2F6DB0}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Pemrograman Berbasis Platform}
+\fancyhead[R]{\small Latihan Kuis 3}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\color{navy}\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=*,itemsep=5pt,topsep=5pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\hypersetup{pdftitle={Latihan Kuis 3 PBP: Peta Isi Ulang Kampus}}
+
+\begin{document}
+{\small\color{secblue}\bfseries LATIHAN KUIS 3}\par
+{\color{navy}\LARGE\bfseries Peta Isi Ulang Kampus}\par
+\textbf{Durasi latihan} 60 menit setelah backend dan Flutter Web berhasil dijalankan.
+\par\vspace{3pt}{\color{secblue}\hrule}
+
+\section{Skenario}
+Petugas fasilitas kampus mencatat kondisi titik isi ulang air setelah inspeksi.
+Mereka perlu menambah inspeksi baru, memeriksa catatan tiap titik, dan
+menyaring daftar untuk melihat titik yang perlu dicek. Lengkapi aplikasi
+Flutter Web agar data tersimpan di backend Django REST Framework.
+
+\section{Menyiapkan starter}
+Ambil branch \code{main} dari
+\href{https://github.com/aldofahrezy/latihan-quiz-3}{\code{aldofahrezy/latihan-quiz-3}}
+dan ikuti petunjuk di \code{README.md}. Proyek terdiri dari \code{backend/},
+\code{flutter_app/}, dan \code{KONTRAK-API.md}. Backend sudah menyediakan
+endpoint yang dibutuhkan. Kerjakan bagian Flutter dan pertahankan kontrak API.
+
+\par\noindent\begin{tabularx}{\textwidth}{@{}P{1.6cm}P{5.25cm}L@{}}
+\toprule
+\textbf{Metode} & \textbf{Path} & \textbf{Respons saat berhasil} \\
+\midrule
+GET & \code{/api/inspections/} & \code{200}, array ringkasan inspeksi. \\
+POST & \code{/api/inspections/} & \code{201}, objek inspeksi yang baru disimpan. \\
+GET & \code{/api/inspections/<id>/} & \code{200}, objek dengan catatan. \\
+\bottomrule
+\end{tabularx}
+
+\section{Tugas implementasi}
+\begin{enumerate}[label=\textbf{\Alph*.}]
+  \item \textbf{Muat daftar.} Petakan JSON ke model \code{Inspection}.
+  Tampilkan nama titik, label kondisi, dan jumlah botol. Tampilkan keadaan
+  loading, daftar kosong, dan kegagalan. Sediakan aksi muat ulang saat GET gagal.
+  \item \textbf{Validasi formulir.} Pastikan nama titik berisi 1 sampai 60 karakter
+  setelah trim, kondisi dipilih, dan jumlah botol berupa bilangan bulat 0 sampai
+  250 inklusif. Catatan bersifat opsional dan panjangnya maksimal 140 karakter
+  setelah trim. Tampilkan pesan pada field yang perlu diperbaiki.
+  \item \textbf{Simpan inspeksi.} Kirim payload JSON melalui POST. Setelah
+  menerima \code{201}, kembali ke daftar dan ambil data terbaru. Saat POST
+  masih berlangsung, cegah pengiriman berulang. Jika gagal, pertahankan input
+  dan tampilkan pesan.
+  \item \textbf{Buka detail.} Gunakan named routes atau \code{go_router} untuk
+  navigasi. Teruskan ID ketika pengguna memilih entri, lalu ambil detail melalui
+  API. Tampilkan nama, kondisi, jumlah botol, dan catatan. Beri pesan jika
+  catatan kosong atau detail gagal dimuat.
+  \item \textbf{Saring daftar.} Sediakan kontrol \emph{Perlu dicek} yang
+  memperlihatkan entri berkode \code{check}. Saring respons yang sudah dimuat.
+  Pertahankan pilihan ketika daftar dimuat ulang atau pengguna kembali dari
+  formulir. Tampilkan pesan yang sesuai jika filter tidak menemukan entri.
+\end{enumerate}
+
+\clearpage
+\section{Data uji dan pemeriksaan}
+Gunakan dua contoh berikut untuk memeriksa daftar, batas validasi, dan filter.
+Tambahkan entri melalui formulir sehingga penyimpanan dan penyegaran daftar
+teruji bersama.
+
+\par\noindent\begin{tabularx}{\textwidth}{@{}L P{3.15cm}P{2.3cm}L@{}}
+\toprule
+\textbf{Nama titik} & \textbf{Kondisi} & \textbf{Jumlah botol} & \textbf{Catatan} \\
+\midrule
+Selasar Teknik & Perlu dicek & 0 & Air mengalir pelan. \\
+Lobi Perpustakaan & Siap dipakai & 250 & Kosongkan field. \\
+\bottomrule
+\end{tabularx}
+
+\section{Kriteria selesai}
+Periksa hasil pada browser. Tab Network dapat digunakan untuk mencocokkan
+request aplikasi dengan respons backend.
+
+\par\noindent\begin{tabularx}{\textwidth}{@{}L L@{}}
+\toprule
+\textbf{Skenario} & \textbf{Hasil yang diharapkan} \\
+\midrule
+Buka daftar pada database baru. & Daftar kosong tampil setelah GET berhasil. \\
+Masukkan jumlah \code{3.5} atau \code{251}. & Pesan validasi tampil dan aplikasi tidak mengirim POST. \\
+Simpan kedua contoh dengan data valid. & Setiap simpan menghasilkan satu POST \code{201}, lalu GET baru memperbarui daftar. \\
+Tekan entri Selasar Teknik. & GET detail memakai ID yang dipilih dan halaman menampilkan catatan. \\
+Aktifkan lalu nonaktifkan filter. & Filter aktif menampilkan Selasar Teknik saja. Saat dinonaktifkan, kedua entri terlihat kembali tanpa GET tambahan. \\
+Muat ulang data dengan filter masih aktif. & Daftar mengambil data baru dan filter tetap aktif. \\
+Matikan backend lalu coba simpan. & Formulir menampilkan pesan kegagalan dengan isian yang tetap tersedia. \\
+\bottomrule
+\end{tabularx}
+
+\section{Hasil latihan}
+Proyek Flutter harus dapat dijalankan dari \code{flutter_app/} dan terhubung ke
+backend bawaan. Pastikan teks tetap terbaca, field memiliki label, dan
+formulir bisa digulir pada viewport sempit. Jalankan \code{flutter test},
+lalu ulangi skenario pada tabel. Setelah selesai, bandingkan implementasi
+dengan branch \code{solusi} dan baca penjelasannya di \code{README.md}.
+\end{document}
